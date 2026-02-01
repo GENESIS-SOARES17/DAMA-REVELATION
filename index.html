@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Chá Revelação - Extreme Glow Edition</title>
+    <style>
+        :root { 
+            --p1: #00d2ff; 
+            --p1-glow: #00d2ff;
+            --p2: #ff007f; 
+            --p2-glow: #ff007f;
+            --gold: #ffd700;
+        }
+        * { box-sizing: border-box !important; margin: 0 !important; padding: 0 !important; }
+        
+        body { 
+            width: 100vw; height: 100vh; background: #000; overflow: hidden; 
+            display: flex; justify-content: center; align-items: center; 
+            font-family: 'Arial Black', sans-serif; color: white;
+        }
+
+        /* ANIMAÇÃO DE FUNDO */
+        #stars {
+            position: fixed; width: 100%; height: 100%; z-index: -1;
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+        }
+
+        /* ABERTURA MANTIDA */
+        #splash-screen {
+            position: fixed; inset: 0; background: #000; z-index: 10000;
+            display: flex; justify-content: center; align-items: center;
+            transition: opacity 1s ease;
+        }
+        .splash-box { 
+            text-align: center; border: 2px solid rgba(255,255,255,0.3); padding: 70px; border-radius: 60px; 
+            background: rgba(255,255,255,0.05); backdrop-filter: blur(20px);
+        }
+        .splash-box h1 { font-size: 4rem; margin-bottom: 30px; background: linear-gradient(to right, var(--p1), var(--p2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 10px rgba(255,255,255,0.5)); }
+        #main-start-btn { 
+            padding: 22px 70px; font-size: 1.3rem; cursor: pointer; border-radius: 50px; 
+            background: transparent; color: white; border: 2px solid white; transition: 0.4s;
+        }
+        #main-start-btn:hover { background: white; color: black; box-shadow: 0 0 50px white; }
+
+        /* INTERFACE COM BRILHO INTENSO */
+        #game-wrapper {
+            position: relative; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center; gap: 40px;
+            opacity: 0; transition: opacity 1s ease;
+        }
+
+        #side-panel {
+            width: 320px; background: rgba(0, 0, 0, 0.9); padding: 30px; border-radius: 40px;
+            border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 0 30px rgba(0,0,0,1);
+        }
+
+        #timer { font-size: 3rem; text-align: center; margin-bottom: 15px; color: #fff; text-shadow: 0 0 15px #fff; }
+
+        /* BOTOES QUE BRILHAM INTENSAMENTE */
+        .score-card { 
+            padding: 20px; margin: 15px 0; border-radius: 20px; font-weight: 900; 
+            display: flex; justify-content: space-between; font-size: 1.2rem;
+            animation: pulseGlow 2s infinite alternate;
+        }
+        .p1-theme { 
+            background: #004e92; border: 3px solid var(--p1); 
+            box-shadow: 0 0 30px var(--p1), inset 0 0 15px var(--p1);
+            color: white; text-shadow: 0 0 10px white;
+        }
+        .p2-theme { 
+            background: #960046; border: 3px solid var(--p2); 
+            box-shadow: 0 0 30px var(--p2), inset 0 0 15px var(--p2);
+            color: white; text-shadow: 0 0 10px white;
+        }
+
+        @keyframes pulseGlow {
+            from { filter: brightness(1) drop-shadow(0 0 5px white); }
+            to { filter: brightness(1.5) drop-shadow(0 0 25px white); }
+        }
+
+        .menu-buttons button { 
+            width: 100%; padding: 15px; margin-top: 12px; cursor: pointer; border-radius: 15px; 
+            background: #111; color: #fff; border: 1px solid #444; font-weight: bold; transition: 0.3s;
+        }
+        .menu-buttons button:hover { border-color: #fff; transform: scale(1.02); }
+
+        /* TABULEIRO E PEÇAS NEON */
+        #board {
+            display: grid; grid-template-columns: repeat(8, 75px); grid-template-rows: repeat(8, 75px);
+            border: 15px solid #111; border-radius: 15px; box-shadow: 0 0 100px rgba(0,0,0,0.8);
+        }
+        .cell { width: 75px; height: 75px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .dark { background: #0a0a0a; } 
+        .light { background: #1a1a1a; }
+        .selected { box-shadow: inset 0 0 40px var(--gold) !important; border: 2px solid var(--gold); }
+
+        .piece { 
+            width: 64px; height: 64px; border-radius: 50%; border: 4px solid #fff; 
+            background-size: cover; background-position: center; transition: 0.4s;
+            position: relative;
+        }
+        .p1 { 
+            background-color: var(--p1); background-image: url('assets/player1.png'); 
+            box-shadow: 0 0 25px var(--p1), inset 0 0 10px #fff; 
+        }
+        .p2 { 
+            background-color: var(--p2); background-image: url('assets/player2.png'); 
+            box-shadow: 0 0 25px var(--p2), inset 0 0 10px #fff; 
+        }
+        .king::after { content: '👑'; position: absolute; font-size: 28px; top: -15px; left: 15px; filter: drop-shadow(0 0 10px gold); }
+
+        /* BALÕES E REVELAÇÃO */
+        .balloon {
+            position: fixed; bottom: -150px; z-index: 5000;
+            font-size: 60px; pointer-events: none;
+            animation: floatUp var(--speed) linear forwards;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-125vh) rotate(360deg); opacity: 0; }
+        }
+
+        #reveal-overlay {
+            position: fixed; inset: 0; z-index: 20000; display: none;
+            background: rgba(0,0,0,0.95); flex-direction: column; justify-content: center; align-items: center;
+        }
+        #reveal-msg { font-size: 7rem; text-align: center; font-weight: 900; animation: bounce 1s infinite alternate; }
+        @keyframes bounce { from { transform: scale(1); } to { transform: scale(1.1); } }
+    </style>
+</head>
+<body>
+
+    <div id="stars"></div>
+
+    <div id="splash-screen">
+        <div class="splash-box">
+            <h1>CHÁ REVELAÇÃO<br>ULTRA GLOW</h1>
+            <button id="main-start-btn" onclick="iniciarJogo()">ENTRAR NA ARENA</button>
+        </div>
+    </div>
+
+    <div id="game-wrapper">
+        <div id="side-panel">
+            <div id="timer">00:00</div>
+            
+            <div class="score-container">
+                <div class="score-card p1-theme"><span>MENINO 💙</span> <span id="p1-score">0</span></div>
+                <div class="score-card p2-theme"><span>MENINA 💖</span> <span id="p2-score">0</span></div>
+            </div>
+
+            <div class="menu-buttons">
+                <button onclick="chuvaDeBaloes()">SOLTAR BALÕES 🎈</button>
+                <button onclick="mudarCenario()">MUDAR ÂNGULO ✨</button>
+                <button onclick="location.reload()">REINICIAR JOGO 🔄</button>
+            </div>
+            <div id="turn-display" style="margin-top:20px; text-align:center; font-weight:bold; font-size:1.2rem;"></div>
+        </div>
+
+        <div id="board-container">
+            <div id="board"></div>
+        </div>
+    </div>
+
+    <div id="reveal-overlay">
+        <h1 id="reveal-msg"></h1>
+        <button onclick="location.reload()" style="margin-top:50px; padding:20px 60px; border-radius:50px; cursor:pointer; font-size:2rem; font-weight:bold; border:none; background:white;">JOGAR NOVAMENTE</button>
+    </div>
+
+    <script>
+        let boardState = [
+            [0, 2, 0, 2, 0, 2, 0, 2], [2, 0, 2, 0, 2, 0, 2, 0], [0, 2, 0, 2, 0, 2, 0, 2],
+            [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0],
+            [1, 0, 1, 0, 1, 0, 1, 0], [0, 1, 0, 1, 0, 1, 0, 1], [1, 0, 1, 0, 1, 0, 1, 0]
+        ];
+
+        let turn = 1, selected = null, timerVal = 0;
+        const sndBgm = new Audio('assets/sax.mp3'); sndBgm.loop = true;
+
+        function iniciarJogo() {
+            document.getElementById('splash-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('splash-screen').style.display = 'none';
+                document.getElementById('game-wrapper').style.opacity = '1';
+                sndBgm.play().catch(()=>{});
+                setInterval(() => {
+                    timerVal++;
+                    let m = Math.floor(timerVal/60).toString().padStart(2,'0');
+                    let s = (timerVal%60).toString().padStart(2,'0');
+                    document.getElementById('timer').innerText = `${m}:${s}`;
+                }, 1000);
+                renderBoard();
+            }, 1000);
+        }
+
+        function renderBoard() {
+            const b = document.getElementById('board');
+            const td = document.getElementById('turn-display');
+            b.innerHTML = '';
+            
+            td.innerText = turn === 1 ? "VEZ DO MENINO 💙" : "VEZ DA MENINA 💖";
+            td.style.color = turn === 1 ? 'var(--p1)' : 'var(--p2)';
+            td.style.textShadow = `0 0 15px ${td.style.color}`;
+
+            boardState.forEach((row, r) => {
+                row.forEach((val, c) => {
+                    const cell = document.createElement('div');
+                    cell.className = `cell ${(r+c)%2===0?'light':'dark'} ${selected?.r==r && selected?.c==c ? 'selected' : ''}`;
+                    if(val) {
+                        const p = document.createElement('div');
+                        const isKing = val > 2;
+                        p.className = `piece p${isKing ? val-2 : val} ${isKing ? 'king' : ''}`;
+                        cell.appendChild(p);
+                    }
+                    cell.onclick = () => clicarCela(r, c);
+                    b.appendChild(cell);
+                });
+            });
+        }
+
+        function clicarCela(r, c) {
+            const peca = boardState[r][c];
+            if (peca !== 0 && (peca === turn || peca === turn + 2)) {
+                selected = {r, c, val: peca};
+                renderBoard();
+            } else if (selected && peca === 0) {
+                // MOVIMENTO LIVRE TOTAL (Adjacentes e Diagonais)
+                if (Math.abs(r - selected.r) <= 1 && Math.abs(c - selected.c) <= 1) {
+                    moverPeca(r, c);
+                } 
+                // CAPTURA (Pulo)
+                else if (Math.abs(r - selected.r) === 2 && Math.abs(c - selected.c) === 2) {
+                    const midR = (r + selected.r) / 2;
+                    const midC = (c + selected.c) / 2;
+                    if (boardState[midR][midC] !== 0 && boardState[midR][midC] !== turn && boardState[midR][midC] !== turn+2) {
+                        boardState[midR][midC] = 0;
+                        moverPeca(r, c);
+                    }
+                }
+            }
+        }
+
+        function moverPeca(r, c) {
+            let val = selected.val;
+            if ((turn === 1 && r === 0) || (turn === 2 && r === 7)) val = turn + 2;
+            boardState[r][c] = val;
+            boardState[selected.r][selected.c] = 0;
+            selected = null;
+            turn = turn === 1 ? 2 : 1;
+            renderBoard();
+            verificarVitoria();
+        }
+
+        function chuvaDeBaloes() {
+            const icones = ['🎈', '💙', '💖', '✨', '🍼', '🧸'];
+            for(let i=0; i<80; i++) {
+                setTimeout(() => {
+                    const b = document.createElement('div');
+                    b.className = 'balloon';
+                    b.innerText = icones[Math.floor(Math.random()*icones.length)];
+                    b.style.left = Math.random() * 100 + 'vw';
+                    b.style.setProperty('--speed', (Math.random()*3 + 2) + 's');
+                    document.body.appendChild(b);
+                    setTimeout(() => b.remove(), 5000);
+                }, i * 60);
+            }
+        }
+
+        function mudarCenario() {
+            const b = document.getElementById('board');
+            b.style.transform = b.style.transform === 'perspective(1000px) rotateX(25deg)' ? '' : 'perspective(1000px) rotateX(25deg)';
+        }
+
+        function verificarVitoria() {
+            const pecas = boardState.flat();
+            const p1 = pecas.filter(x => x === 1 || x === 3).length;
+            const p2 = pecas.filter(x => x === 2 || x === 4).length;
+            document.getElementById('p1-score').innerText = 12 - p2;
+            document.getElementById('p2-score').innerText = 12 - p1;
+            if (p1 === 0) fim(2); else if (p2 === 0) fim(1);
+        }
+
+        function fim(vencedor) {
+            const ov = document.getElementById('reveal-overlay');
+            const msg = document.getElementById('reveal-msg');
+            const cor = vencedor === 1 ? 'var(--p1)' : 'var(--p2)';
+            msg.innerText = vencedor === 1 ? "É UM\nMENINO! 💙" : "É UMA\nMENINA! 💖";
+            msg.style.color = cor;
+            msg.style.textShadow = `0 0 60px ${cor}, 0 0 100px white`;
+            ov.style.display = 'flex';
+            chuvaDeBaloes();
+        }
+    </script>
+</body>
+</html>

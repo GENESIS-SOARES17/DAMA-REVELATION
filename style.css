@@ -1,0 +1,53 @@
+:root { --p1: #007bff; --p2: #ff1493; }
+* { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
+
+body { background: #000; height: 100vh; overflow: hidden; display: flex; justify-content: center; align-items: center; font-family: 'Arial Black', sans-serif; }
+
+#game-wrapper { 
+    width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; gap: 30px;
+    background: url('assets/FUNDO.png') center/cover no-repeat #000; z-index: 1;
+}
+
+/* PAINEL DE BOTÕES - FORÇA TOTAL NO CLIQUE */
+#side-panel { 
+    width: 280px; background: rgba(0,0,0,0.95); padding: 20px; border-radius: 20px; 
+    border: 3px solid #444; z-index: 9999; position: relative; box-shadow: 0 0 30px rgba(0,0,0,1);
+}
+
+.menu-buttons button { 
+    width: 100%; padding: 15px; margin-top: 10px; cursor: pointer; border: none; 
+    border-radius: 10px; font-weight: bold; color: white; background: #333; font-size: 1rem;
+}
+
+/* BOTÃO FESTA ULTRA INTENSO */
+#party-btn {
+    background: #6a1b9a !important;
+    font-size: 1.4rem !important;
+    border: 4px solid #fff !important;
+    animation: megaFlash 0.4s infinite alternate;
+    box-shadow: 0 0 20px #ff00ff;
+}
+
+@keyframes megaFlash {
+    from { background: #6a1b9a; transform: scale(1); filter: brightness(1); }
+    to { background: #ff00ff; transform: scale(1.1); filter: brightness(1.8); box-shadow: 0 0 50px #ff00ff, 0 0 20px #fff; }
+}
+
+/* TABULEIRO COM FUNDO SÓLIDO (FIM DA TRANSPARÊNCIA) */
+#board { 
+    display: grid; grid-template-columns: repeat(8, 65px); grid-template-rows: repeat(8, 65px); 
+    border: 12px solid #222; background: #111; position: relative; z-index: 100;
+}
+
+.cell { width: 65px; height: 65px; display: flex; justify-content: center; align-items: center; position: relative; }
+.dark { background-image: url('assets/board_dark.jpg'); background-size: cover; background-color: #333; }
+.light { background-image: url('assets/board_light.jpg'); background-size: cover; background-color: #ccc; }
+
+.piece { width: 56px; height: 56px; border-radius: 50%; background-size: cover; border: 4px solid white; pointer-events: none; z-index: 200; }
+.p1 { background-image: url('assets/player1.png'); border-color: var(--p1); }
+.p2 { background-image: url('assets/player2.png'); border-color: var(--p2); }
+
+/* SKINS DE DAMA COM ACESSÓRIOS */
+.king.p1::after { content: '⚽'; position: absolute; top: -10px; right: -5px; font-size: 25px; }
+.king.p2::after { content: '🧸'; position: absolute; top: -10px; right: -5px; font-size: 25px; }
+.king { border: 5px solid gold !important; box-shadow: 0 0 20px gold; }
